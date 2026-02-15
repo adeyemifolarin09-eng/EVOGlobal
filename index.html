@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>EVO Global</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EVO Global · Connect Worldwide</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary: #00a884;
+            --primary-dark: #008f6f;
+            --bg-dark: #111b21;
+            --bg-sidebar: #1f2c33;
+            --bg-chat: #0b1416;
+            --border: #2a3942;
+            --text-primary: #e9edf0;
+            --text-secondary: #8696a0;
+            --message-out: #005c4b;
+            --message-in: #1f2c33;
+            --danger: #d32f2f;
+            --success: #00a884;
+            --warning: #f9a825;
+        }
+
+        body {
+            background: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: var(--bg-chat);
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Auth Screen */
+        .auth-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .auth-card {
+            background: var(--bg-sidebar);
+            width: 100%;
+            max-width: 380px;
+            padding: 30px 20px;
+            border-radius: 24px;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .auth-header h1 {
+            color: var(--primary);
+            font-size: 3rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .auth-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--bg-dark);
+            padding: 5px;
+            border-radius: 30px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: 0.2s;
+        }
+
+        .auth-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .auth-form {
+            transition: 0.3s;
+        }
+
+        .auth-form.hidden {
+            display: none;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .auth-card input:focus {
+            border-color: var(--primary);
+        }
+
+        .auth-card button {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .auth-card button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        .auth-card button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.9rem;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        /* Main Container */
+        .main-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: var(--bg-sidebar);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--border);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 3px;
+        }
+
+        .nav-item span {
+            font-size: 0.7rem;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 70px;
+            height: 100%;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-sidebar);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            cursor: pointer;
+            border: 2px solid var(--border);
+        }
+
+        /* Chats List */
+        .chats-list {
+            padding: 10px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg-sidebar);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background: var(--border);
+        }
+
+        .chat-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-last-msg {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .unread-badge {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Posts Feed */
+        .posts-feed {
+            padding: 10px;
+        }
+
+        .create-post {
+            background: var(--bg-sidebar);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .create-post textarea {
+            width: 100%;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            resize: none;
+            min-height: 100px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .create-post textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .post-actions button {
+            flex: 1;
+            padding: 10px;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .post-actions button.secondary {
+            background: var(--border);
+        }
+
+        .post-item {
+            background: var(--bg-sidebar);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .post-author-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .post-author-info {
+            flex: 1;
+        }
+
+        .post-author-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .post-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .post-content {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 20px;
+            padding: 10px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+
+        .post-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .post-stat i.liked {
+            color: #ff6b6b;
+        }
+
+        .post-actions-footer {
+            display: flex;
+            gap: 15px;
+        }
+
+        .post-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            background: var(--bg-dark);
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .post-action-btn:hover {
+            background: var(--border);
+        }
+
+        .post-action-btn.liked {
+            color: #ff6b6b;
+        }
+
+        .post-action-btn i {
+            font-size: 1.1rem;
+        }
+
+        .comments-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .comment {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .comment-pic {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+            background: var(--bg-dark);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            font-size: 0.9rem;
+        }
+
+        .comment-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .comment-time {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .add-comment {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .add-comment input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 15px;
+            color: white;
+            outline: none;
+        }
+
+        .add-comment button {
+            background: var(--primary);
+            border: none;
+            border-radius: 20px;
+            padding: 0 20px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Friends List */
+        .friends-list {
+            padding: 10px;
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg-sidebar);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .friend-item:hover {
+            background: var(--border);
+        }
+
+        .friend-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .friend-status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .friend-status.online {
+            color: var(--success);
+        }
+
+        .friend-uid {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .add-friend-section {
+            background: var(--bg-sidebar);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .add-friend-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .add-friend-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .add-friend-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: var(--bg-dark);
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-friend-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .add-friend-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .add-friend-input input {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: white;
+            outline: none;
+        }
+
+        .add-friend-input input:focus {
+            border-color: var(--primary);
+        }
+
+        .add-friend-input button {
+            padding: 0 20px;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin: 15px 0;
+        }
+
+        .qr-code img {
+            max-width: 150px;
+            height: auto;
+        }
+
+        /* Chat View */
+        .chat-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-chat);
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+        }
+
+        .chat-view.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: var(--bg-sidebar);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-btn {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .chat-header .profile-pic {
+            width: 40px;
+            height: 40px;
+            margin-right: 12px;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-header-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chat-header-status {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-header-status.online {
+            color: var(--success);
+        }
+
+        .messages-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: var(--message-in);
+            color: var(--text-primary);
+            align-self: flex-start;
+            word-break: break-word;
+            position: relative;
+            animation: messagePop 0.2s ease;
+        }
+
+        @keyframes messagePop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .message.outgoing {
+            background: var(--message-out);
+            align-self: flex-end;
+        }
+
+        .message-time {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .typing-area {
+            background: var(--bg-sidebar);
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .typing-area input {
+            flex: 1;
+            padding: 12px 15px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            color: white;
+            outline: none;
+        }
+
+        .typing-area input:focus {
+            border-color: var(--primary);
+        }
+
+        .typing-area button {
+            width: 45px;
+            height: 45px;
+            background: var(--primary);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .typing-area button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        /* Profile View */
+        .profile-view {
+            padding: 20px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-big-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #2a6d7c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            margin: 0 auto 15px;
+            border: 3px solid var(--primary);
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .profile-uid {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-status {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .profile-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg-sidebar);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .profile-menu-item:hover {
+            background: var(--border);
+        }
+
+        .profile-menu-item i {
+            width: 30px;
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .profile-menu-item span {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+            background: var(--bg-sidebar);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+            margin: 0 auto;
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-sidebar);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 300px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+
+        .modal-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .modal-buttons .confirm {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-buttons .cancel {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // ==================== EVO Global App ====================
+        class EVOGlobalApp {
+            constructor() {
+                this.currentUser = null;
+                this.currentView = 'chats';
+                this.activeChat = null;
+                this.users = [];
+                this.posts = [];
+                this.messages = {};
+                this.loadData();
+                this.init();
+            }
+
+            loadData() {
+                // Load users from localStorage
+                const savedUsers = localStorage.getItem('evo_users');
+                if (savedUsers) {
+                    this.users = JSON.parse(savedUsers);
+                } else {
+                    // Create demo users
+                    this.users = [
+                        {
+                            uid: 'user1',
+                            name: 'John Doe',
+                            email: 'john@evo.com',
+                            phone: '+1234567890',
+                            password: 'password123',
+                            pic: '👨',
+                            status: 'Available',
+                            bio: 'Living life one message at a time',
+                            friends: ['user2', 'user3'],
+                            online: true,
+                            lastSeen: Date.now(),
+                            posts: []
+                        },
+                        {
+                            uid: 'user2',
+                            name: 'Emma Watson',
+                            email: 'emma@evo.com',
+                            phone: '+1234567891',
+                            password: 'password123',
+                            pic: '👩',
+                            status: 'Busy',
+                            bio: 'Movie enthusiast',
+                            friends: ['user1', 'user3'],
+                            online: false,
+                            lastSeen: Date.now() - 3600000,
+                            posts: []
+                        },
+                        {
+                            uid: 'user3',
+                            name: 'Alex Chen',
+                            email: 'alex@evo.com',
+                            phone: '+1234567892',
+                            password: 'password123',
+                            pic: '🧑',
+                            status: 'At work',
+                            bio: 'Software developer',
+                            friends: ['user1', 'user2'],
+                            online: true,
+                            lastSeen: Date.now() - 1800000,
+                            posts: []
+                        }
+                    ];
+                }
+
+                // Load posts from localStorage
+                const savedPosts = localStorage.getItem('evo_posts');
+                if (savedPosts) {
+                    this.posts = JSON.parse(savedPosts);
+                } else {
+                    // Create demo posts
+                    this.posts = [
+                        {
+                            id: 'post1',
+                            authorId: 'user1',
+                            authorName: 'John Doe',
+                            authorPic: '👨',
+                            content: 'Welcome to EVO Global! This is a demo post. Connect with friends worldwide! 🌍',
+                            timestamp: Date.now() - 86400000,
+                            likes: ['user2', 'user3'],
+                            comments: [
+                                {
+                                    userId: 'user2',
+                                    userName: 'Emma Watson',
+                                    userPic: '👩',
+                                    text: 'Great app!',
+                                    timestamp: Date.now() - 86000000
+                                },
+                                {
+                                    userId: 'user3',
+                                    userName: 'Alex Chen',
+                                    userPic: '🧑',
+                                    text: 'Love it!',
+                                    timestamp: Date.now() - 85000000
+                                }
+                            ]
+                        },
+                        {
+                            id: 'post2',
+                            authorId: 'user2',
+                            authorName: 'Emma Watson',
+                            authorPic: '👩',
+                            content: 'Having a great day! Anyone want to chat? 😊',
+                            timestamp: Date.now() - 43200000,
+                            likes: ['user1'],
+                            comments: [
+                                {
+                                    userId: 'user1',
+                                    userName: 'John Doe',
+                                    userPic: '👨',
+                                    text: 'Hey Emma!',
+                                    timestamp: Date.now() - 42800000
+                                }
+                            ]
+                        },
+                        {
+                            id: 'post3',
+                            authorId: 'user3',
+                            authorName: 'Alex Chen',
+                            authorPic: '🧑',
+                            content: 'Working on a new project. Coding is life! 💻',
+                            timestamp: Date.now() - 21600000,
+                            likes: [],
+                            comments: []
+                        }
+                    ];
+                }
+
+                // Load messages from localStorage
+                const savedMessages = localStorage.getItem('evo_messages');
+                if (savedMessages) {
+                    this.messages = JSON.parse(savedMessages);
+                } else {
+                    // Create demo messages
+                    this.messages = {
+                        'user1_user2': [
+                            {
+                                id: 'msg1',
+                                from: 'user1',
+                                to: 'user2',
+                                text: 'Hey Emma! How are you?',
+                                timestamp: Date.now() - 3600000,
+                                read: true
+                            },
+                            {
+                                id: 'msg2',
+                                from: 'user2',
+                                to: 'user1',
+                                text: 'Hi John! I\'m good, thanks!',
+                                timestamp: Date.now() - 3500000,
+                                read: true
+                            },
+                            {
+                                id: 'msg3',
+                                from: 'user1',
+                                to: 'user2',
+                                text: 'Want to grab coffee later?',
+                                timestamp: Date.now() - 3400000,
+                                read: false
+                            }
+                        ],
+                        'user1_user3': [
+                            {
+                                id: 'msg4',
+                                from: 'user3',
+                                to: 'user1',
+                                text: 'Meeting at 3pm?',
+                                timestamp: Date.now() - 7200000,
+                                read: true
+                            },
+                            {
+                                id: 'msg5',
+                                from: 'user1',
+                                to: 'user3',
+                                text: 'Sure, see you then!',
+                                timestamp: Date.now() - 7100000,
+                                read: true
+                            }
+                        ]
+                    };
+                }
+
+                this.saveData();
+            }
+
+            saveData() {
+                localStorage.setItem('evo_users', JSON.stringify(this.users));
+                localStorage.setItem('evo_posts', JSON.stringify(this.posts));
+                localStorage.setItem('evo_messages', JSON.stringify(this.messages));
+            }
+
+            init() {
+                // Check for saved session
+                const savedUser = localStorage.getItem('evo_current_user');
+                if (savedUser) {
+                    this.currentUser = JSON.parse(savedUser);
+                }
+                this.render();
+            }
+
+            render() {
+                const app = document.getElementById('app');
+                if (!this.currentUser) {
+                    this.renderAuth(app);
+                } else {
+                    this.renderMain(app);
+                }
+            }
+
+            // ==================== AUTH ====================
+            renderAuth(container) {
+                container.innerHTML = `
+                    <div class="auth-screen">
+                        <div class="auth-card">
+                            <div class="auth-header">
+                                <h1>EVO</h1>
+                                <p>Connect Globally</p>
+                            </div>
+                            
+                            <div class="auth-tabs">
+                                <div class="auth-tab active" data-tab="login">Login</div>
+                                <div class="auth-tab" data-tab="signup">Sign Up</div>
+                            </div>
+                            
+                            <div id="loginForm" class="auth-form">
+                                <input type="email" id="loginEmail" placeholder="Email" value="john@evo.com">
+                                <input type="password" id="loginPassword" placeholder="Password" value="password123">
+                                <div id="loginError" class="error-message"></div>
+                                <button id="loginBtn">Log In</button>
+                            </div>
+                            
+                            <div id="signupForm" class="auth-form hidden">
+                                <input type="text" id="signupName" placeholder="Full Name">
+                                <input type="email" id="signupEmail" placeholder="Email">
+                                <input type="password" id="signupPassword" placeholder="Password">
+                                <input type="text" id="signupPhone" placeholder="Phone (optional)">
+                                <div id="signupError" class="error-message"></div>
+                                <button id="signupBtn">Create Account</button>
+                            </div>
+                            
+                            <div class="auth-toggle" id="toggleAuth">
+                                <span>Create account →</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.attachAuthListeners();
+            }
+
+            attachAuthListeners() {
+                // Tab switching
+                document.querySelectorAll('.auth-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        
+                        const isLogin = tab.dataset.tab === 'login';
+                        document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+                        document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+                        document.querySelector('#toggleAuth span').textContent = isLogin ? 'Create account →' : '← Back to login';
+                    });
+                });
+
+                // Login
+                document.getElementById('loginBtn').addEventListener('click', () => {
+                    const email = document.getElementById('loginEmail').value;
+                    const password = document.getElementById('loginPassword').value;
+                    const errorEl = document.getElementById('loginError');
+
+                    const user = this.users.find(u => u.email === email && u.password === password);
+                    
+                    if (user) {
+                        this.currentUser = user;
+                        localStorage.setItem('evo_current_user', JSON.stringify(user));
+                        this.showToast('Login successful!', 'success');
+                        this.render();
+                    } else {
+                        errorEl.textContent = 'Invalid email or password';
+                    }
+                });
+
+                // Signup
+                document.getElementById('signupBtn').addEventListener('click', () => {
+                    const name = document.getElementById('signupName').value;
+                    const email = document.getElementById('signupEmail').value;
+                    const password = document.getElementById('signupPassword').value;
+                    const phone = document.getElementById('signupPhone').value;
+                    const errorEl = document.getElementById('signupError');
+
+                    if (!name || !email || !password) {
+                        errorEl.textContent = 'Please fill all required fields';
+                        return;
+                    }
+
+                    if (this.users.find(u => u.email === email)) {
+                        errorEl.textContent = 'Email already exists';
+                        return;
+                    }
+
+                    const newUser = {
+                        uid: 'user' + Date.now(),
+                        name,
+                        email,
+                        phone,
+                        password,
+                        pic: '👤',
+                        status: 'Hey there! I\'m using EVO Global',
+                        bio: 'Welcome to my profile',
+                        friends: [],
+                        online: true,
+                        lastSeen: Date.now(),
+                        posts: []
+                    };
+
+                    this.users.push(newUser);
+                    this.currentUser = newUser;
+                    this.saveData();
+                    localStorage.setItem('evo_current_user', JSON.stringify(newUser));
+                    this.showToast('Account created!', 'success');
+                    this.render();
+                });
+
+                // Toggle auth mode
+                document.getElementById('toggleAuth').addEventListener('click', () => {
+                    const loginForm = document.getElementById('loginForm');
+                    const signupForm = document.getElementById('signupForm');
+                    
+                    if (loginForm.classList.contains('hidden')) {
+                        loginForm.classList.remove('hidden');
+                        signupForm.classList.add('hidden');
+                        document.querySelector('[data-tab="login"]').click();
+                    } else {
+                        loginForm.classList.add('hidden');
+                        signupForm.classList.remove('hidden');
+                        document.querySelector('[data-tab="signup"]').click();
+                    }
+                });
+            }
+
+            // ==================== MAIN RENDER ====================
+            renderMain(container) {
+                container.innerHTML = `
+                    <div class="main-container">
+                        <div class="content-area" id="contentArea"></div>
+                        
+                        <div class="bottom-nav">
+                            <div class="nav-item ${this.currentView === 'chats' ? 'active' : ''}" data-view="chats">
+                                <i class="fas fa-comment"></i>
+                                <span>Chats</span>
+                            </div>
+                            <div class="nav-item ${this.currentView === 'feed' ? 'active' : ''}" data-view="feed">
+                                <i class="fas fa-globe"></i>
+                                <span>Feed</span>
+                            </div>
+                            <div class="nav-item ${this.currentView === 'friends' ? 'active' : ''}" data-view="friends">
+                                <i class="fas fa-users"></i>
+                                <span>Friends</span>
+                            </div>
+                            <div class="nav-item ${this.currentView === 'profile' ? 'active' : ''}" data-view="profile">
+                                <i class="fas fa-user"></i>
+                                <span>Profile</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.attachNavListeners();
+                this.renderView(this.currentView);
+            }
+
+            attachNavListeners() {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const view = item.dataset.view;
+                        this.currentView = view;
+                        
+                        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                        item.classList.add('active');
+                        
+                        this.renderView(view);
+                    });
+                });
+            }
+
+            renderView(view) {
+                const content = document.getElementById('contentArea');
+                
+                switch(view) {
+                    case 'chats':
+                        this.renderChatsView(content);
+                        break;
+                    case 'feed':
+                        this.renderFeedView(content);
+                        break;
+                    case 'friends':
+                        this.renderFriendsView(content);
+                        break;
+                    case 'profile':
+                        this.renderProfileView(content);
+                        break;
+                }
+            }
+
+            // ==================== CHATS VIEW ====================
+            renderChatsView(container) {
+                const friends = this.currentUser.friends
+                    .map(id => this.users.find(u => u.uid === id))
+                    .filter(Boolean);
+
+                let html = `
+                    <div class="header">
+                        <div class="header-title">Chats</div>
+                        <div class="profile-pic" onclick="app.renderView('profile')">${this.currentUser.pic}</div>
+                    </div>
+                `;
+
+                if (friends.length === 0) {
+                    html += `
+                        <div class="empty-state">
+                            <i class="fas fa-comments"></i>
+                            <h3>No chats yet</h3>
+                            <p>Add friends from the Friends tab to start chatting</p>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="chats-list">';
+                    
+                    friends.forEach(friend => {
+                        const chatId = [this.currentUser.uid, friend.uid].sort().join('_');
+                        const messages = this.messages[chatId] || [];
+                        const lastMsg = messages.length > 0 ? messages[messages.length - 1] : null;
+                        const unread = messages.filter(m => m.to === this.currentUser.uid && !m.read).length;
+                        
+                        html += `
+                            <div class="chat-item" onclick="app.openChat('${friend.uid}')">
+                                <div class="chat-pic">${friend.pic}</div>
+                                <div class="chat-info">
+                                    <div class="chat-name">
+                                        ${friend.name}
+                                        <span class="chat-time">${lastMsg ? this.formatTime(lastMsg.timestamp) : ''}</span>
+                                    </div>
+                                    <div class="chat-last-msg">${lastMsg ? lastMsg.text : 'No messages yet'}</div>
+                                </div>
+                                ${unread > 0 ? `<div class="unread-badge">${unread}</div>` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                }
+
+                container.innerHTML = html;
+            }
+
+            openChat(friendId) {
+                const friend = this.users.find(u => u.uid === friendId);
+                this.activeChat = friendId;
+                
+                const chatView = document.createElement('div');
+                chatView.className = 'chat-view active';
+                chatView.id = 'chatView';
+                chatView.innerHTML = `
+                    <div class="chat-header">
+                        <i class="fas fa-arrow-left back-btn" onclick="app.closeChat()"></i>
+                        <div class="profile-pic">${friend.pic}</div>
+                        <div class="chat-header-info">
+                            <div class="chat-header-name">${friend.name}</div>
+                            <div class="chat-header-status ${friend.online ? 'online' : ''}">
+                                ${friend.online ? 'Online' : 'Offline'}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="messages-area" id="messagesArea"></div>
+                    
+                    <div class="typing-area">
+                        <input type="text" id="messageInput" placeholder="Type a message" onkeypress="app.handleMessageKey(event)">
+                        <button onclick="app.sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                `;
+                
+                document.querySelector('.main-container').appendChild(chatView);
+                this.loadMessages(friendId);
+            }
+
+            loadMessages(friendId) {
+                const chatId = [this.currentUser.uid, friendId].sort().join('_');
+                const messages = this.messages[chatId] || [];
+                
+                // Mark messages as read
+                messages.forEach(msg => {
+                    if (msg.to === this.currentUser.uid && !msg.read) {
+                        msg.read = true;
+                    }
+                });
+                this.saveData();
+                
+                this.renderMessages(messages);
+            }
+
+            renderMessages(messages) {
+                const area = document.getElementById('messagesArea');
+                if (!area) return;
+                
+                let html = '';
+                
+                messages.sort((a, b) => a.timestamp - b.timestamp).forEach(msg => {
+                    const isMe = msg.from === this.currentUser.uid;
+                    html += `
+                        <div class="message ${isMe ? 'outgoing' : ''}">
+                            <div>${msg.text}</div>
+                            <div class="message-time">
+                                ${this.formatTime(msg.timestamp)}
+                                ${isMe ? (msg.read ? ' ✓✓' : ' ✓') : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                area.innerHTML = html;
+                this.scrollToBottom();
+            }
+
+            sendMessage() {
+                const input = document.getElementById('messageInput');
+                if (!input || !input.value.trim() || !this.activeChat) return;
+                
+                const text = input.value;
+                input.value = '';
+                
+                const chatId = [this.currentUser.uid, this.activeChat].sort().join('_');
+                
+                if (!this.messages[chatId]) {
+                    this.messages[chatId] = [];
+                }
+                
+                const message = {
+                    id: 'msg' + Date.now(),
+                    from: this.currentUser.uid,
+                    to: this.activeChat,
+                    text: text,
+                    timestamp: Date.now(),
+                    read: false
+                };
+                
+                this.messages[chatId].push(message);
+                this.saveData();
+                
+                this.loadMessages(this.activeChat);
+                
+                // Simulate reply after 2 seconds
+                setTimeout(() => {
+                    const replyChatId = [this.currentUser.uid, this.activeChat].sort().join('_');
+                    const reply = {
+                        id: 'msg' + Date.now(),
+                        from: this.activeChat,
+                        to: this.currentUser.uid,
+                        text: this.getRandomReply(),
+                        timestamp: Date.now(),
+                        read: false
+                    };
+                    this.messages[replyChatId].push(reply);
+                    this.saveData();
+                    this.loadMessages(this.activeChat);
+                    this.showToast('New message received!', 'info');
+                }, 2000);
+            }
+
+            getRandomReply() {
+                const replies = ['👍', 'Cool!', 'Thanks!', '😊', 'Got it', 'Nice!', 'OK', 'Sure'];
+                return replies[Math.floor(Math.random() * replies.length)];
+            }
+
+            handleMessageKey(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    this.sendMessage();
+                }
+            }
+
+            closeChat() {
+                const chatView = document.getElementById('chatView');
+                if (chatView) {
+                    chatView.remove();
+                }
+                this.activeChat = null;
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    const area = document.getElementById('messagesArea');
+                    if (area) {
+                        area.scrollTop = area.scrollHeight;
+                    }
+                }, 100);
+            }
+
+            // ==================== FEED VIEW ====================
+            renderFeedView(container) {
+                let html = `
+                    <div class="header">
+                        <div class="header-title">Global Feed</div>
+                        <div class="profile-pic" onclick="app.renderView('profile')">${this.currentUser.pic}</div>
+                    </div>
+                    
+                    <div class="posts-feed">
+                        <div class="create-post">
+                            <textarea id="postContent" placeholder="What's on your mind?"></textarea>
+                            <div class="post-actions">
+                                <button onclick="app.createPost()">Post</button>
+                            </div>
+                        </div>
+                        
+                        <div id="postsContainer"></div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                this.renderPosts();
+            }
+
+            renderPosts() {
+                const container = document.getElementById('postsContainer');
+                if (!container) return;
+                
+                let html = '';
+                
+                this.posts.sort((a, b) => b.timestamp - a.timestamp).forEach(post => {
+                    const isLiked = post.likes.includes(this.currentUser.uid);
+                    
+                    html += `
+                        <div class="post-item" id="post-${post.id}">
+                            <div class="post-header">
+                                <div class="post-author-pic">${post.authorPic}</div>
+                                <div class="post-author-info">
+                                    <div class="post-author-name">${post.authorName}</div>
+                                    <div class="post-time">${this.formatTime(post.timestamp)}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="post-content">${post.content}</div>
+                            
+                            <div class="post-stats">
+                                <div class="post-stat">
+                                    <i class="fas fa-heart ${isLiked ? 'liked' : ''}"></i>
+                                    <span>${post.likes.length}</span>
+                                </div>
+                                <div class="post-stat">
+                                    <i class="fas fa-comment"></i>
+                                    <span>${post.comments.length}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="post-actions-footer">
+                                <button class="post-action-btn ${isLiked ? 'liked' : ''}" onclick="app.toggleLike('${post.id}')">
+                                    <i class="fas fa-heart"></i>
+                                    <span>Like</span>
+                                </button>
+                                <button class="post-action-btn" onclick="app.showComments('${post.id}')">
+                                    <i class="fas fa-comment"></i>
+                                    <span>Comment</span>
+                                </button>
+                            </div>
+                            
+                            <div class="comments-section" id="comments-${post.id}" style="display: none;">
+                                <div id="comments-list-${post.id}">
+                                    ${this.renderComments(post.comments)}
+                                </div>
+                                <div class="add-comment">
+                                    <input type="text" id="comment-${post.id}" placeholder="Write a comment...">
+                                    <button onclick="app.addComment('${post.id}')">Post</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                if (this.posts.length === 0) {
+                    html = '<div class="empty-state"><i class="fas fa-globe"></i><h3>No posts yet</h3><p>Be the first to post!</p></div>';
+                }
+                
+                container.innerHTML = html;
+            }
+
+            renderComments(comments) {
+                if (comments.length === 0) {
+                    return '<div style="color: var(--text-secondary); padding: 10px;">No comments yet</div>';
+                }
+                
+                return comments.map(comment => `
+                    <div class="comment">
+                        <div class="comment-pic">${comment.userPic}</div>
+                        <div class="comment-content">
+                            <div class="comment-author">${comment.userName}</div>
+                            <div class="comment-text">${comment.text}</div>
+                            <div class="comment-time">${this.formatTime(comment.timestamp)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            createPost() {
+                const content = document.getElementById('postContent');
+                if (!content || !content.value.trim()) return;
+                
+                const post = {
+                    id: 'post' + Date.now(),
+                    authorId: this.currentUser.uid,
+                    authorName: this.currentUser.name,
+                    authorPic: this.currentUser.pic,
+                    content: content.value,
+                    timestamp: Date.now(),
+                    likes: [],
+                    comments: []
+                };
+                
+                this.posts.unshift(post);
+                this.saveData();
+                
+                content.value = '';
+                this.showToast('Post created!', 'success');
+                this.renderPosts();
+            }
+
+            toggleLike(postId) {
+                const post = this.posts.find(p => p.id === postId);
+                if (post) {
+                    const index = post.likes.indexOf(this.currentUser.uid);
+                    if (index === -1) {
+                        post.likes.push(this.currentUser.uid);
+                    } else {
+                        post.likes.splice(index, 1);
+                    }
+                    this.saveData();
+                    this.renderPosts();
+                }
+            }
+
+            showComments(postId) {
+                const commentsSection = document.getElementById(`comments-${postId}`);
+                if (commentsSection) {
+                    commentsSection.style.display = commentsSection.style.display === 'none' ? 'block' : 'none';
+                }
+            }
+
+            addComment(postId) {
+                const input = document.getElementById(`comment-${postId}`);
+                if (!input || !input.value.trim()) return;
+                
+                const post = this.posts.find(p => p.id === postId);
+                if (post) {
+                    post.comments.push({
+                        userId: this.currentUser.uid,
+                        userName: this.currentUser.name,
+                        userPic: this.currentUser.pic,
+                        text: input.value,
+                        timestamp: Date.now()
+                    });
+                    
+                    this.saveData();
+                    input.value = '';
+                    this.showToast('Comment added!', 'success');
+                    this.renderPosts();
+                }
+            }
+
+            // ==================== FRIENDS VIEW ====================
+            renderFriendsView(container) {
+                const friends = this.currentUser.friends
+                    .map(id => this.users.find(u => u.uid === id))
+                    .filter(Boolean);
+
+                let html = `
+                    <div class="header">
+                        <div class="header-title">Friends</div>
+                        <div class="profile-pic" onclick="app.renderView('profile')">${this.currentUser.pic}</div>
+                    </div>
+                    
+                    <div class="friends-list">
+                        <div class="add-friend-section">
+                            <h3>Add Friend</h3>
+                            <div class="add-friend-tabs">
+                                <button class="add-friend-tab active" data-add="uid">UID</button>
+                                <button class="add-friend-tab" data-add="email">Email</button>
+                                <button class="add-friend-tab" data-add="phone">Phone</button>
+                            </div>
+                            
+                            <div class="add-friend-input">
+                                <input type="text" id="friendIdentifier" placeholder="Enter UID, email, or phone">
+                                <button onclick="app.addFriend()">Add</button>
+                            </div>
+                            
+                            <div class="qr-section">
+                                <p>Your QR Code</p>
+                                <div class="qr-code" id="qrCode"></div>
+                                <p style="color: var(--text-secondary); font-size: 0.8rem;">Your UID: ${this.currentUser.uid}</p>
+                            </div>
+                        </div>
+                        
+                        <h3 style="color: var(--text-primary); margin: 20px 0 10px;">My Friends (${friends.length})</h3>
+                        <div id="friendsContainer"></div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                
+                // Generate QR code
+                this.generateQRCode(this.currentUser.uid);
+                
+                const friendsContainer = document.getElementById('friendsContainer');
+                if (friends.length === 0) {
+                    friendsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-user-friends"></i>
+                            <h3>No friends yet</h3>
+                            <p>Add friends using their UID, email, or phone number</p>
+                        </div>
+                    `;
+                } else {
+                    let friendsHtml = '';
+                    
+                    friends.forEach(friend => {
+                        friendsHtml += `
+                            <div class="friend-item" onclick="app.openChat('${friend.uid}')">
+                                <div class="friend-pic">${friend.pic}</div>
+                                <div class="friend-info">
+                                    <div class="friend-name">${friend.name}</div>
+                                    <div class="friend-status ${friend.online ? 'online' : ''}">
+                                        ${friend.online ? '🟢 Online' : '⚫ Offline'}
+                                    </div>
+                                    <div class="friend-uid">UID: ${friend.uid}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    friendsContainer.innerHTML = friendsHtml;
+                }
+                
+                // Add friend tab listeners
+                document.querySelectorAll('.add-friend-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        document.querySelectorAll('.add-friend-tab').forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                    });
+                });
+            }
+
+            addFriend() {
+                const input = document.getElementById('friendIdentifier');
+                const identifier = input.value.trim();
+                
+                if (!identifier) {
+                    this.showToast('Please enter an identifier', 'error');
+                    return;
+                }
+                
+                const activeTab = document.querySelector('.add-friend-tab.active').dataset.add;
+                let friend;
+                
+                if (activeTab === 'uid') {
+                    friend = this.users.find(u => u.uid === identifier);
+                } else if (activeTab === 'email') {
+                    friend = this.users.find(u => u.email === identifier);
+                } else if (activeTab === 'phone') {
+                    friend = this.users.find(u => u.phone === identifier);
+                }
+                
+                if (!friend) {
+                    this.showToast('User not found', 'error');
+                    return;
+                }
+                
+                if (friend.uid === this.currentUser.uid) {
+                    this.showToast('You cannot add yourself', 'error');
+                    return;
+                }
+                
+                if (this.currentUser.friends.includes(friend.uid)) {
+                    this.showToast('Already friends', 'warning');
+                    return;
+                }
+                
+                // Add friend
+                this.currentUser.friends.push(friend.uid);
+                friend.friends.push(this.currentUser.uid);
+                
+                // Create chat
+                const chatId = [this.currentUser.uid, friend.uid].sort().join('_');
+                if (!this.messages[chatId]) {
+                    this.messages[chatId] = [];
+                }
+                
+                this.saveData();
+                this.showToast(`${friend.name} added as friend!`, 'success');
+                input.value = '';
+                this.renderFriendsView(document.getElementById('contentArea'));
+            }
+
+            // ==================== PROFILE VIEW ====================
+            renderProfileView(container) {
+                const myPosts = this.posts.filter(p => p.authorId === this.currentUser.uid).length;
+                
+                container.innerHTML = `
+                    <div class="header">
+                        <div class="header-title">Profile</div>
+                        <div class="profile-pic" onclick="app.renderView('profile')">${this.currentUser.pic}</div>
+                    </div>
+                    
+                    <div class="profile-view">
+                        <div class="profile-header">
+                            <div class="profile-big-pic">${this.currentUser.pic}</div>
+                            <div class="profile-name">${this.currentUser.name}</div>
+                            <div class="profile-uid">UID: ${this.currentUser.uid}</div>
+                            <div class="profile-status">${this.currentUser.status}</div>
+                        </div>
+                        
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <div class="profile-stat-value">${myPosts}</div>
+                                <div class="profile-stat-label">Posts</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value">${this.currentUser.friends.length}</div>
+                                <div class="profile-stat-label">Friends</div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-menu-item" onclick="app.updateStatus()">
+                            <i class="fas fa-circle-nodes"></i>
+                            <span>Update Status</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        
+                        <div class="profile-menu-item" onclick="app.changePhoto()">
+                            <i class="fas fa-camera"></i>
+                            <span>Change Photo</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        
+                        <div class="profile-menu-item" onclick="app.myPosts()">
+                            <i class="fas fa-newspaper"></i>
+                            <span>My Posts</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        
+                        <div class="profile-menu-item" onclick="app.logout()" style="color: var(--danger);">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateStatus() {
+                const newStatus = prompt('Enter your status:', this.currentUser.status);
+                if (newStatus) {
+                    this.currentUser.status = newStatus;
+                    this.saveData();
+                    this.showToast('Status updated!', 'success');
+                    this.renderView('profile');
+                }
+            }
+
+            changePhoto() {
+                const emojis = ['👤', '👨', '👩', '🧑', '👦', '👧', '👶', '👴', '👵', '🐶', '🐱', '🐼', '🦊', '🐸', '🦁'];
+                const emoji = prompt(`Choose an emoji:\n${emojis.join(' ')}`);
+                if (emoji) {
+                    this.currentUser.pic = emoji;
+                    this.saveData();
+                    this.showToast('Photo updated!', 'success');
+                    this.renderView('profile');
+                }
+            }
+
+            myPosts() {
+                const myPosts = this.posts.filter(p => p.authorId === this.currentUser.uid);
+                
+                let message = 'Your Posts:\n\n';
+                if (myPosts.length === 0) {
+                    message = 'You haven\'t posted anything yet.';
+                } else {
+                    myPosts.forEach((post, index) => {
+                        message += `${index + 1}. ${post.content}\n   Likes: ${post.likes.length}, Comments: ${post.comments.length}\n\n`;
+                    });
+                }
+                
+                alert(message);
+            }
+
+            logout() {
+                if (confirm('Logout from EVO Global?')) {
+                    this.currentUser.online = false;
+                    this.currentUser.lastSeen = Date.now();
+                    this.saveData();
+                    localStorage.removeItem('evo_current_user');
+                    this.currentUser = null;
+                    this.render();
+                }
+            }
+
+            // ==================== UTILITIES ====================
+            formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diff = now - date;
+                
+                if (diff < 60000) {
+                    return 'Just now';
+                } else if (diff < 3600000) {
+                    const mins = Math.floor(diff / 60000);
+                    return `${mins}m ago`;
+                } else if (diff < 86400000) {
+                    const hours = Math.floor(diff / 3600000);
+                    return `${hours}h ago`;
+                } else {
+                    return date.toLocaleDateString();
+                }
+            }
+
+            generateQRCode(uid) {
+                const qrContainer = document.getElementById('qrCode');
+                if (qrContainer && window.qrcode) {
+                    qrContainer.innerHTML = '';
+                    try {
+                        const qr = qrcode(0, 'H');
+                        qr.addData(uid);
+                        qr.make();
+                        qrContainer.innerHTML = qr.createImgTag(4);
+                    } catch (e) {
+                        qrContainer.innerHTML = '<div style="color:black;">QR Code</div>';
+                    }
+                }
+            }
+
+            showToast(message, type = 'info') {
+                let toast = document.querySelector('.toast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.className = 'toast';
+                    document.body.appendChild(toast);
+                }
+                
+                toast.textContent = message;
+                toast.className = `toast show ${type}`;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize app
+        const app = new EVOGlobalApp();
+        window.app = app;
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
